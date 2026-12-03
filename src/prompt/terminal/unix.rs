@@ -21,12 +21,22 @@ const XTERM: u8 = 2; // XTERM + the saved level (0..=3)
 static MODE: AtomicU8 = AtomicU8::new(OFF);
 
 pub(super) fn enable_keys() -> io::Result<()> {
+    enable_kitty()?;
     let mut out = io::stderr().lock();
-    out.write_all(b"\x1b[>1u")?;
-    MODE.store(KITTY, Ordering::Relaxed);
     // Query Kitty first, then xterm's current modifyOtherKeys level (XTQMODKEYS).
     // Answers arrive in the input stream. A silent terminal never delays the prompt.
     out.write_all(b"\x1b[?u\x1b[?4m")?;
+    out.flush()
+}
+
+fn enable_kitty() -> io::Result<()> {
+    if MODE.load(Ordering::Relaxed) == KITTY {
+        return Ok(());
+    }
+    restore_keys()?;
+    let mut out = io::stderr().lock();
+    out.write_all(b"\x1b[>1u")?;
+    MODE.store(KITTY, Ordering::Relaxed);
     out.flush()
 }
 
@@ -182,7 +192,10 @@ impl Input {
                 Ok(None) if self.sequence.len() < 4096 => continue,
                 Ok(Some(Message::Event(event))) => self.pending.push_back(event),
                 Ok(Some(Message::Cursor(col, row))) => self.cursor = Some((col, row)),
-                Ok(Some(Message::Kitty)) => self.probing = false,
+                Ok(Some(Message::Kitty)) => {
+                    self.probing = false;
+                    enable_kitty()?;
+                }
                 Ok(Some(Message::Xterm(previous))) if self.probing => {
                     self.probing = false;
                     enable_xterm(previous)?;

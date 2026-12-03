@@ -146,11 +146,26 @@ fn xterm_selects_with_both_modifiers_and_restores_the_callers_level() {
 }
 
 #[test]
-fn kitty_wins_when_both_protocols_answer() {
+fn kitty_wins_when_it_answers_before_xterm() {
     let mut s = Session::start();
     s.send(b"\x1b[?1u\x1b[>4;0msrc\x1b[13;2u");
     s.selected("src");
     s.expect(b"\x1b[<1u");
+    assert!(!s.contains(b"\x1b[>4;2m"));
+}
+
+#[test]
+fn late_kitty_reply_restores_xterm_then_switches_to_kitty() {
+    let mut s = Session::start();
+    s.send(b"\x1b[>4;1m");
+    s.expect(b"\x1b[>4;2m");
+    s.send(b"s\x1b[?1u");
+    s.expect(b"\x1b[>4;1m\x1b[>1u");
+    s.output.clear(); // Check the cleanup for this second Kitty push.
+    s.send(b"\x1b[?1u\x1b[>4;1mrc\x1b[13;2u");
+    s.selected("src");
+    s.expect(b"\x1b[<1u");
+    assert!(!s.contains(b"\x1b[>1u"));
     assert!(!s.contains(b"\x1b[>4;2m"));
 }
 
