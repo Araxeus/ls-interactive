@@ -30,7 +30,7 @@ jobs:
 
       - name: Create Clippy output job
         if: success() || failure() # run regardless of prior step
-        uses: actions-rs-plus/clippy-check@9f56799f4aee8dcf331c3d157d853ff332e51245 # v2.8.0
+        uses: actions-rs-plus/clippy-check@5d8ca47dc0a8ee2b2b9bb17c5a0a6615bc1972b0 # v2.8.1
         with:
           args: --all-targets --all-features -- -W clippy::pedantic -W clippy::cargo -W clippy::nursery -D warnings
 
