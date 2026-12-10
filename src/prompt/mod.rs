@@ -35,7 +35,7 @@ impl Ui {
     pub fn new() -> Self {
         #[cfg(windows)]
         terminal::enable_ansi_output();
-        Self::with(io::stderr(), Tty)
+        Self::with(io::stderr(), Tty::default())
     }
 }
 

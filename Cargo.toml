@@ -30,6 +30,9 @@ windows = { version = "0.62.2", features = ["Win32_Globalization", "Win32_Storag
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2.191"
+signal-hook = "0.3.18"
+terminput = "0.5.16"
+terminput-crossterm = "0.4.12"
 
 [dev-dependencies]
 vt100 = "0.18.1"

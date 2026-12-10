@@ -31,9 +31,7 @@
 
 🌟 Press <kbd>Esc</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd> or <kbd>Ctrl</kbd>+<kbd>Q</kbd> to exit
 
-> on Linux/Mac <kbd>Shift</kbd>+<kbd>Enter</kbd> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd> *might* not work
->
-> see https://github.com/crossterm-rs/crossterm/issues/669
+On Linux and macOS, lsi requests modified Enter reports automatically using the Kitty keyboard protocol or xterm's `modifyOtherKeys` mode when the terminal reports its current level. Over SSH this depends on the terminal client. A client that sends the same bytes for all three keys makes them indistinguishable.
 
 ## 🛠 Installation
 
